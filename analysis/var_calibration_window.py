@@ -2,7 +2,7 @@
 
 Usage: python var_calibration_window.py <dir with GME xlsx files>
 Uses the hourly MGP yearly files (2023-2026) and the MGP-GAS thermal-year files, read with
-monthly/monthly_report.py. Buyer's view: the risk is a price RISE, so the loss is the positive log change.
+monthly/monthly_report.py. Buyer's view: the risk is a price RISE, so the loss is the positive % change.
 Figures quoted in the RivistaEnergia.it note (data to 30 Nov 2026).
 """
 import os, sys
@@ -33,11 +33,11 @@ def main(d):
     psv = mr.read_gas(d)
     for name, s in (("PSV", psv), ("PUN", pun)):
         s = s["2023-01-01":TEST[1]].dropna()
-        r1 = np.log(s / s.shift(1)).dropna()
+        r1 = (s / s.shift(1) - 1).dropna()  # simple % change
         print(f"\n== {name}")
         backtest(r1, "1 day")
         if name == "PSV":
-            backtest(np.log(s / s.shift(20)).dropna(), "20 days")
+            backtest((s / s.shift(20) - 1).dropna(), "20 days")
             test = r1[TEST[0]:TEST[1]]
             roll = r1.rolling(250).quantile(0.95).shift(1).loc[test.index]
             ewma = 1.645 * np.sqrt(r1.pow(2).ewm(alpha=0.06, adjust=False).mean().shift(1)).loc[test.index]
