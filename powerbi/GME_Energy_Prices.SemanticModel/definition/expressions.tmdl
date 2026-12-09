@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\manue\Documents\GME_Energy_Prices\data\processed\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 19288f7b-7936-4074-ad88-062af666f841
+
+	annotation PBI_ResultType = Text
+

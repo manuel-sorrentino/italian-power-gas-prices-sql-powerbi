@@ -1,0 +1,16 @@
+relationship 170b3f3f-9db5-421b-b3f8-f8203ffaa7f5
+	fromColumn: fact_price_hourly.date
+	toColumn: dim_date.date
+
+relationship d01d2484-b293-47a4-af7b-ffb1a5a5a70d
+	fromColumn: fact_market_hourly.date
+	toColumn: dim_date.date
+
+relationship 490b62e4-f07a-403d-b8d5-b5d7af4ec9d8
+	fromColumn: fact_gas_daily.date
+	toColumn: dim_date.date
+
+relationship cba6181e-c099-4365-b59e-c1e6f89d1865
+	fromColumn: fact_price_hourly.zone_code
+	toColumn: dim_zone.zone_code
+
