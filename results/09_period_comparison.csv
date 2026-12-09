@@ -1,0 +1,4 @@
+period,hours,avg_pun,std_pun,max_pun,hours_above_300,hours_at_or_below_5
+Pre-crisis (Jan-Jul 2021),5087,72.18,20.51,148.59,0,4
+Crisis (Aug 2021-Dec 2022),12433,273.02,128.3,870.0,3819,0
+Post-crisis (2023-2025),26304,117.22,32.68,295.0,0,53
