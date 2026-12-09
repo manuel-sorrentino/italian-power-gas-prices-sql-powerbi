@@ -2,7 +2,7 @@
 
 An end-to-end analysis of the Italian day-ahead electricity market (MGP) and the Italian gas day-ahead market (MGP-GAS, PSV) from 2021 to 2025, built on the public historical data of GME (Gestore dei Mercati Energetici).
 
-The project covers the full cycle: an **ETL in Python**, a **star-schema SQLite database**, **10 SQL analysis queries** (CTEs, window functions, NTILE, LAG) and a **Power BI dashboard** built on the same model.
+The project covers the full cycle: an **ETL in Python**, a **star-schema SQLite database**, **10 SQL analysis queries** (CTEs, window functions, NTILE, LAG) and a **3-page Power BI dashboard** built on the same model.
 
 **Author:** Manuel Sorrentino — [Portfolio](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/) · [ORCID](https://orcid.org/0009-0000-1854-9913)
 
@@ -65,9 +65,25 @@ dim_date ──┬──< fact_price_hourly >── dim_zone
 
 Query outputs are saved in `results/`.
 
-## Power BI
+## Power BI dashboard
 
-The dashboard reads the CSV files that `etl/build_db.py` writes to `data/processed/`. The model, the DAX measures and the page layout are documented in [`docs/powerbi_guide.md`](docs/powerbi_guide.md).
+The dashboard has three pages on the same star schema. It is built as a Power BI project (PBIP), so the semantic model is plain text and versioned here: see [`powerbi/GME_Energy_Prices.SemanticModel/definition`](powerbi/GME_Energy_Prices.SemanticModel/definition).
+
+- **Tables:** the five tables are loaded with Power Query M from `data/processed/`. The `DataFolder` parameter points to that folder.
+- **Relationships:** four one-to-many relationships; `dim_date` is marked as the date table.
+- **Measures:** 14 DAX measures in `_Measures`. They cover PUN, peak and off-peak prices, the peak premium, the gas fuel cost, the spark spread, the zonal spread vs PUN, hours above 300 €/MWh, the hourly shape index, the CCGT share and the year-on-year change.
+- **Columns added in the model:** a calculated column `Is Peak` (DAX), and the M columns `period_order` and `tech_group`.
+
+**1 · Overview:** KPI cards with a year slicer, monthly PUN vs gas fuel cost, and the CCGT share by year.
+![Overview](docs/img/powerbi_1_overview.jpg)
+
+**2 · The 2021–2022 crisis:** prices by period, daily PUN vs gas, and the days above 600 €/MWh.
+![Crisis](docs/img/powerbi_2_crisis.jpg)
+
+**3 · Zones, hours and price-setting technology:** the zonal spread matrix, the hourly shape by year, and the marginal technology mix.
+![Zones and hours](docs/img/powerbi_3_zones_hours.jpg)
+
+[`docs/powerbi_guide.md`](docs/powerbi_guide.md) explains how to rebuild the model step by step.
 
 ## Reproduce
 
@@ -83,6 +99,8 @@ python etl/build_db.py raw/power raw/gas   # builds data/gme.db and data/process
 python etl/run_queries.py                  # writes results/*.csv
 python etl/make_charts.py                  # writes docs/img/*.png
 ```
+
+Then open the Power BI project, set the `DataFolder` parameter to your `data/processed/` folder and refresh.
 
 ## Notes and limits
 
