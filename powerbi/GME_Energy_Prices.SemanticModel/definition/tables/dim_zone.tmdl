@@ -1,0 +1,39 @@
+table dim_zone
+	lineageTag: fefe71c3-6e1a-43b2-9e75-2d722daf2845
+
+	column zone_code
+		dataType: string
+		lineageTag: 70e58b01-6815-42f8-a9dd-153fbd406bc6
+		summarizeBy: none
+		sourceColumn: zone_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_name
+		dataType: string
+		lineageTag: db6e30b0-bbdb-443e-86f8-52eba03e40c2
+		summarizeBy: none
+		sourceColumn: zone_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_type
+		dataType: string
+		lineageTag: af984e4e-6784-4c76-a0e7-b022acbb821f
+		summarizeBy: none
+		sourceColumn: zone_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_zone = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_zone.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"zone_code", type text}, {"zone_name", type text}, {"zone_type", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

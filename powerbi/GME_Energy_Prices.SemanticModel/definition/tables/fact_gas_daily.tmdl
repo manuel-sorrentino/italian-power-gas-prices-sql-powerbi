@@ -1,0 +1,53 @@
+table fact_gas_daily
+	lineageTag: 9c026bc9-5823-40e3-a3b7-da0fd114dbdd
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dc6005c7-ea59-467f-a693-acb03d84e89c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column price_eur_mwh
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4b903075-b6ff-4485-9697-0cac5c02d51d
+		summarizeBy: average
+		sourceColumn: price_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 67f6b5d9-ebc6-4b3b-8b47-95c75a981749
+		summarizeBy: sum
+		sourceColumn: volume_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_mwh
+		dataType: double
+		formatString: #,0
+		lineageTag: 637a5703-a358-47ab-9312-9220c88d341c
+		summarizeBy: sum
+		sourceColumn: volume_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_gas_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_gas_daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"price_eur_mwh", type number}, {"volume_mw", type number}, {"volume_mwh", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

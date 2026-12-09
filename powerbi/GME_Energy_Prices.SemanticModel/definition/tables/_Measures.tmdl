@@ -1,0 +1,74 @@
+table _Measures
+	lineageTag: 2c3851fd-85ff-4e23-a6db-46130443b03b
+
+	measure 'Avg Price' = AVERAGE ( fact_price_hourly[price_eur_mwh] )
+		formatString: #,0.00
+		lineageTag: 98889bec-08db-40e6-91d7-f55a1765be4b
+
+	measure PUN = CALCULATE ( [Avg Price], dim_zone[zone_code] = "PUN" )
+		formatString: #,0.00
+		lineageTag: abf31a7b-341b-474a-88dd-cbbafaf3678a
+
+	measure 'PUN Peak' = CALCULATE ( [PUN], fact_price_hourly[Is Peak] = 1 )
+		formatString: #,0.00
+		lineageTag: 11a6cc2e-7aa7-489e-83f0-d34684478423
+
+	measure 'PUN Off-peak' = CALCULATE ( [PUN], fact_price_hourly[Is Peak] = 0 )
+		formatString: #,0.00
+		lineageTag: 850673e3-0a1e-4927-a2d1-052257b2e272
+
+	measure 'Peak Premium %' = DIVIDE ( [PUN Peak], [PUN Off-peak] ) - 1
+		formatString: 0.0%
+		lineageTag: e957f799-b0d7-4a74-81eb-a1c55cbe7ec5
+
+	measure 'Gas Price' = AVERAGE ( fact_gas_daily[price_eur_mwh] )
+		formatString: #,0.00
+		lineageTag: e956450c-526c-46a1-bbea-e5bb57ca5c00
+
+	measure 'Gas Fuel Cost' = [Gas Price] / 0.52
+		formatString: #,0.00
+		lineageTag: 7d5e86fd-d676-43ec-b2c7-2f6143c7f1d0
+
+	measure 'Spark Spread' = [PUN] - [Gas Fuel Cost]
+		formatString: #,0.00
+		lineageTag: 7d532fea-fb08-4553-8f22-3b82554ec742
+
+	measure 'Spread vs PUN' = [Avg Price] - CALCULATE ( [Avg Price], REMOVEFILTERS ( dim_zone ), dim_zone[zone_code] = "PUN" )
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: 365a256e-9923-4ca3-b87d-9638cab7ed99
+
+	measure 'Hours >= 300' = CALCULATE ( COUNTROWS ( fact_price_hourly ), dim_zone[zone_code] = "PUN", fact_price_hourly[price_eur_mwh] >= 300 )
+		formatString: #,0
+		lineageTag: 4bdc895f-0d13-4b84-883d-b6504b36db10
+
+	measure 'Shape Index' = DIVIDE ( [PUN], CALCULATE ( [PUN], REMOVEFILTERS ( fact_price_hourly[hour] ) ) )
+		formatString: 0.00
+		lineageTag: 57dcf95a-738d-4d9a-a057-926aaede05b5
+
+	measure 'CCGT Share %' = DIVIDE ( CALCULATE ( COUNTROWS ( fact_market_hourly ), fact_market_hourly[marginal_tech_nord] = "Ccgt" ), COUNTROWS ( fact_market_hourly ) )
+		formatString: 0.0%
+		lineageTag: 04a0b0cf-457f-4826-8b2c-908abbb0dc13
+
+	measure 'Hours Count' = COUNTROWS ( fact_market_hourly )
+		formatString: #,0
+		lineageTag: dd4c38d8-b5be-4783-886e-118a14bcca25
+
+	measure 'PUN YoY %' = IF ( HASONEVALUE ( dim_date[year] ), VAR prev = CALCULATE ( [PUN], SAMEPERIODLASTYEAR ( dim_date[date] ) ) RETURN DIVIDE ( [PUN] - prev, prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 4d3685aa-5584-463a-bac6-7647ed3cbdbc
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 4ebd4a4a-6a2b-46a2-b315-6ab07b4f55d7
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Dummy = text], {})
+
+	annotation PBI_ResultType = Table
+

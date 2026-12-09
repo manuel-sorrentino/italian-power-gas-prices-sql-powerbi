@@ -1,0 +1,59 @@
+table fact_price_hourly
+	lineageTag: 7907deca-0ac6-40a4-afb6-a53be40420d4
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a0d4d8a7-a4b8-40ed-8b87-6e27f196f3bb
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hour
+		dataType: int64
+		lineageTag: a9779c60-6843-4e17-9798-8b985c95af10
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone_code
+		dataType: string
+		lineageTag: 39ed263a-88cd-4cc1-bf4c-064b7abf2de8
+		summarizeBy: none
+		sourceColumn: zone_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_eur_mwh
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 37a1ab7e-13e5-45d4-a2c3-071b6fd51b6a
+		summarizeBy: average
+		sourceColumn: price_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Peak' = IF ( RELATED ( dim_date[weekday] ) <= 5 && fact_price_hourly[hour] >= 9 && fact_price_hourly[hour] <= 20, 1, 0 )
+		dataType: int64
+		formatString: 0
+		lineageTag: ca57c264-c2ee-438d-b68a-db3c3c694c10
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_price_hourly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_price_hourly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"hour", Int64.Type}, {"zone_code", type text}, {"price_eur_mwh", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

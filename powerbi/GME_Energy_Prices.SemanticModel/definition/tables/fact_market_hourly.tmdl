@@ -1,0 +1,68 @@
+table fact_market_hourly
+	lineageTag: 3abb4466-d037-4cdc-8e6b-db90e4f89027
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 903261b9-d5e8-4c48-8b69-68766a06e7bb
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hour
+		dataType: int64
+		lineageTag: 863b0e63-10e3-4904-8ee9-09bffaaee40e
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchases_mwh
+		dataType: double
+		formatString: #,0
+		lineageTag: 36e89ec1-b027-4e43-b4e0-7697c0ee4bba
+		summarizeBy: sum
+		sourceColumn: purchases_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column marginal_tech_nord
+		dataType: string
+		lineageTag: 70eae5b6-8a92-40fd-baab-4f78e97ea0c4
+		summarizeBy: none
+		sourceColumn: marginal_tech_nord
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_peak
+		dataType: int64
+		lineageTag: 3a91c122-ca55-4538-ada4-7ca0d8c9b3d6
+		summarizeBy: none
+		sourceColumn: is_peak
+
+		annotation SummarizationSetBy = Automatic
+
+	column tech_group
+		dataType: string
+		lineageTag: 3b9e2f1a-7c4d-4e5f-8a6b-9c0d1e2f3a4b
+		summarizeBy: none
+		sourceColumn: tech_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_market_hourly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_market_hourly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"hour", Int64.Type}, {"purchases_mwh", type number}, {"marginal_tech_nord", type text}, {"is_peak", Int64.Type}}, "en-US"),
+				    Grouped = Table.AddColumn(Typed, "tech_group", each if [marginal_tech_nord] = "Ccgt" then "Gas (CCGT)" else if [marginal_tech_nord] = "MC" then "Market coupling" else if Text.StartsWith([marginal_tech_nord] ?? "", "I.") then "Hydro" else "Other", type text)
+				in
+				    Grouped
+
+	annotation PBI_ResultType = Table
+
