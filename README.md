@@ -4,6 +4,8 @@ An end-to-end analysis of the Italian day-ahead electricity market (MGP) and the
 
 The project covers the full cycle: an **ETL in Python**, a **star-schema SQLite database**, **10 SQL analysis queries** (CTEs, window functions, NTILE, LAG) and a **3-page Power BI dashboard** built on the same model.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25045136.svg)](https://doi.org/10.5281/zenodo.25045136)
+
 **▶ Live dashboard:** [interactive web version](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/dashboard-prezzi-energia.html) (monthly data from January 2021, no install needed)
 
 **Author:** Manuel Sorrentino — [Portfolio](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/) · [ORCID](https://orcid.org/0009-0000-1854-9913)
