@@ -6,9 +6,9 @@ The project covers the full cycle: an **ETL in Python**, a **star-schema SQLite 
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25045136.svg)](https://doi.org/10.5281/zenodo.25045136)
 
-**▶ Live dashboard:** [interactive web version](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/dashboard-prezzi-energia.html) (monthly data from January 2021, no install needed)
+**▶ Live dashboard:** [interactive web version](https://manuelsorrentino.com/dashboard-prezzi-energia.html) (monthly data from January 2021, no install needed)
 
-**Author:** Manuel Sorrentino — [Portfolio](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/) · [ORCID](https://orcid.org/0009-0000-1854-9913)
+**Author:** Manuel Sorrentino — [Portfolio](https://manuelsorrentino.com/) · [ORCID](https://orcid.org/0009-0000-1854-9913)
 
 ---
 
@@ -111,5 +111,5 @@ Then open the Power BI project, set the `DataFolder` parameter to your `data/pro
 - **Price index.** From 2025 the national price is the *PUN Index GME*. Since 1 October 2025 MGP clears at 15-minute granularity; this project uses GME's hourly ex-post re-elaboration for October–December 2025.
 - **Spark spread.** It is *gross*: it excludes CO₂ (EUA) costs and the variable cost of the plant, so it overstates the real margin.
 - **Gas price.** The gas series is the MGP-GAS continuous-trading weighted average, a day-ahead PSV proxy.
-- **Volatility.** Daily-return volatility of power (about 220% annualised) is driven largely by the weekday/weekend pattern. It is a descriptive measure, not a risk model. For risk modelling, see my [thesis work on VaR](https://manuel-sorrentino.github.io/manuel-sorrentino-portfolio/value-at-risk.html).
+- **Volatility.** Daily-return volatility of power (about 220% annualised) is driven largely by the weekday/weekend pattern. It is a descriptive measure, not a risk model. For risk modelling, see my [thesis work on VaR](https://manuelsorrentino.com/value-at-risk.html).
 - **Licence of the data.** Data © GME S.p.A., used under the terms of use of mercatoelettrico.org. Neither the raw files nor the hourly tables are redistributed here: only aggregated results are.
